@@ -67,7 +67,7 @@
   // ---------- Code card typing ----------
   var codeLines = [
     '<span class="k">architect</span>: Ashish Shende',
-    '<span class="k">experience</span>: <span class="s">12+ years</span>',
+    '<span class="k">experience</span>: <span class="s">13+ years</span>',
     '<span class="k">principles</span>:',
     '  - design for change',
     '  - observable by default',
@@ -306,10 +306,10 @@
 
   // ---------- Stack layers ----------
   var stackInfo = [
-    { k: 'L4 · Experience', t: 'Interfaces people actually enjoy', d: 'SPAs in Angular and React, native iOS and Android apps, and hybrid apps in React Native and Ionic — designed with performance and UX as first-class requirements.' },
-    { k: 'L3 · Services', t: 'Boundaries that age well', d: 'Microservice and service-oriented backends in .NET, Java, Node, Python and Go — explicit contracts, real-time messaging with MQTT, and APIs built for change.' },
-    { k: 'L2 · Data', t: 'Models that tell the truth', d: 'Relational design and tuning across SQL Server, Oracle, MySQL and SQLite — schemas, query performance and data integrity that hold up under load.' },
-    { k: 'L1 · Platform', t: 'Ship safely, run quietly', d: 'Azure and AWS, CI/CD pipelines, serverless where it fits, and release management for complex multi-version deployments — with observability built in.' }
+    { k: 'L4 · Experience', t: 'Interfaces people actually enjoy', d: 'SPAs in Angular and React, native iOS and Android apps, and hybrid apps in React Native and Ionic -  designed with performance and UX as first-class requirements.' },
+    { k: 'L3 · Services', t: 'Boundaries that age well', d: 'Microservice and service-oriented backends in .NET, Java, Node, Python and Go -  explicit contracts, real-time messaging with MQTT, and APIs built for change.' },
+    { k: 'L2 · Data', t: 'Models that tell the truth', d: 'Relational design and tuning across SQL Server, Oracle, MySQL and SQLite -  schemas, query performance and data integrity that hold up under load.' },
+    { k: 'L1 · Platform', t: 'Ship safely, run quietly', d: 'Azure and AWS, CI/CD pipelines, serverless where it fits, and release management for complex multi-version deployments -  with observability built in.' }
   ];
   var detail = document.getElementById('stackDetail');
   var layers = document.querySelectorAll('.layer');
