@@ -464,6 +464,17 @@ body.has-pointer .cursor-glow { opacity: 1; }
 .t-item.reveal { transform: translateX(-40px); }
 .t-item.reveal:nth-child(odd) { transform: translateX(40px); }
 .t-item.reveal.in { transform: none; }
+.t-sep { position: relative; z-index: 1; display: flex; justify-content: center; padding: 8px 0 48px; }
+.t-sep span {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px;
+  font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2);
+  background: var(--bg); border: 1px solid color-mix(in srgb, var(--accent-2) 45%, var(--border));
+}
+.t-edu .t-dot { border-color: var(--accent-2); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 15%, transparent); }
+.t-edu .t-date { color: var(--accent-2); display: inline-flex; align-items: center; gap: 7px; }
+.t-edu .t-card { padding: 22px 26px; }
+.t-edu .t-card h3 { font-size: 20px; }
+.t-edu .t-org { margin-bottom: 12px; }
 
 /* ===== Projects ===== */
 .filters {
@@ -826,6 +837,7 @@ a.project:hover .p-body h3::after { opacity: 1; }
   .t-item, .t-item:nth-child(odd) { width: 100%; margin-left: 0; padding: 0 0 40px 44px; }
   .t-dot, .t-item:nth-child(odd) .t-dot { left: 0; right: auto; }
   .t-item.reveal, .t-item.reveal:nth-child(odd) { transform: translateY(30px); }
+  .t-sep { justify-content: flex-start; padding-bottom: 32px; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
@@ -903,3 +915,16 @@ a.project:hover .p-body h3::after { opacity: 1; }
   .bp, .bp-zoom { transition: none; }
   .d-pane.on, .v-pane.on { animation: none; }
 }
+
+/* ===== Education links & photos ===== */
+.edu-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.edu-link {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px;
+  font-size: 13.5px; font-weight: 500; color: var(--accent-2); text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 40%, var(--border));
+  transition: background .3s, transform .3s var(--ease);
+}
+.edu-link:hover { background: color-mix(in srgb, var(--accent-2) 10%, transparent); transform: translateY(-2px); }
+.edu-photo { display: block; height: 58px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); transition: transform .3s var(--ease), border-color .3s; }
+.edu-photo img { display: block; height: 100%; width: auto; }
+.edu-photo:hover { transform: translateY(-2px) scale(1.04); border-color: var(--accent-2); }

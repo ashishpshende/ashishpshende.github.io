@@ -48,7 +48,7 @@
   });
 
   // ---------- Typed roles ----------
-  var roles = ['Software Architect', 'Solution Designer', 'Cloud-Native Strategist', 'Full-Stack Engineer', 'Team Mentor'];
+  var roles = ['Software Architect', 'AI Solutions Architect', 'Solution Designer', 'Cloud-Native Strategist', 'Full-Stack Engineer', 'Team Mentor'];
   function startTyping() {
     var el = document.getElementById('typed');
     if (reduceMotion) { el.textContent = roles[0]; return; }
@@ -73,6 +73,7 @@
     '  - observable by default',
     '<span class="k">stack</span>: [.NET, Java, Node, Go]',
     '<span class="k">cloud</span>: [Azure, AWS]',
+    '<span class="k">ai</span>: [LLMs, RAG, agents]',
     '<span class="k">status</span>: <span class="s">building ▸</span>',
     '<span class="c"># available for hard problems</span>'
   ];
@@ -306,6 +307,7 @@
 
   // ---------- Stack layers ----------
   var stackInfo = [
+    { k: 'L5 · Intelligence', t: 'AI that earns its place', d: 'Designing AI solutions and AI-supported systems: LLM gateways, retrieval-augmented generation over enterprise data, agentic workflows and document intelligence, with guardrails, evaluation and cost control designed in from the start.' },
     { k: 'L4 · Experience', t: 'Interfaces people actually enjoy', d: 'SPAs in Angular and React, native iOS and Android apps, and hybrid apps in React Native and Ionic -  designed with performance and UX as first-class requirements.' },
     { k: 'L3 · Services', t: 'Boundaries that age well', d: 'Microservice and service-oriented backends in .NET, Java, Node, Python and Go -  explicit contracts, real-time messaging with MQTT, and APIs built for change.' },
     { k: 'L2 · Data', t: 'Models that tell the truth', d: 'Relational design and tuning across SQL Server, Oracle, MySQL and SQLite -  schemas, query performance and data integrity that hold up under load.' },
