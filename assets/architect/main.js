@@ -355,6 +355,364 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(initIndicator);
   initIndicator();
 
+  // ---------- Architecture case studies ----------
+  (function () {
+    var all = window.CASE_STUDIES || [];
+    var cases = all;
+    var filterEl = document.getElementById('caseFilter');
+    var tabsEl = document.getElementById('caseTabs');
+    var panel = document.getElementById('casePanel');
+    var countEl = document.getElementById('caseCount');
+    if (!all.length || !tabsEl) return;
+    var STATUS = { delivered: 'Delivered', proposed: 'Proposed', poc: 'Proof of concept' };
+
+    var SVG_W = 640, SVG_H = 380, NW = 132, NH = 48;
+    var current = -1;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function diagramSvg(d) {
+      var byId = {};
+      d.nodes.forEach(function (n) { byId[n.id] = n; });
+      var edges = '', packets = '', nodes = '';
+      d.edges.forEach(function (e, k) {
+        var a = byId[e[0]], b = byId[e[1]];
+        if (!a || !b) return;
+        var attrs = 'x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" data-a="' + a.id + '" data-b="' + b.id + '"';
+        edges += '<line class="edge" pathLength="1" ' + attrs + ' style="--d:' + (300 + k * 70) + 'ms"/>';
+        edges += '<line class="flow" ' + attrs + '/>';
+        if (!reduceMotion) {
+          var dur = (1.8 + (k % 4) * 0.45).toFixed(2);
+          // Hidden until its motion begins, otherwise it sits at the SVG origin.
+          var begin = (1 + k * 0.23).toFixed(2) + 's';
+          packets += '<circle class="packet" r="3" visibility="hidden">' +
+            '<set attributeName="visibility" to="visible" begin="' + begin + '"/>' +
+            '<animateMotion dur="' + dur + 's" begin="' + begin + '" repeatCount="indefinite" path="M' + a.x + ' ' + a.y + ' L' + b.x + ' ' + b.y + '"/></circle>';
+        }
+      });
+      d.nodes.forEach(function (n, k) {
+        nodes += '<g class="node n-' + esc(n.kind) + '" data-id="' + esc(n.id) + '" tabindex="0" style="--d:' + (k * 60) + 'ms">' +
+          '<rect x="' + (n.x - NW / 2) + '" y="' + (n.y - NH / 2) + '" width="' + NW + '" height="' + NH + '" rx="11"/>' +
+          '<text class="n-label" x="' + n.x + '" y="' + (n.y - (n.sub ? 3 : -5)) + '">' + esc(n.label) + '</text>' +
+          (n.sub ? '<text class="n-sub" x="' + n.x + '" y="' + (n.y + 13) + '">' + esc(n.sub) + '</text>' : '') +
+          '</g>';
+      });
+      return '<svg class="arch-svg" viewBox="0 0 ' + SVG_W + ' ' + SVG_H + '" role="img" aria-label="Solution architecture diagram">' +
+        '<g class="edges">' + edges + '</g><g class="packets">' + packets + '</g><g class="nodes">' + nodes + '</g></svg>';
+    }
+
+    // Inner tabs: which detail and which visual are showing. Kept across cases.
+    var detailTab = 'problem';
+    var viewTab = 'bp0';   // blueprint first when a case has one
+    var wide = false;      // diagram expanded to the full panel width
+
+    function segHtml(kind, items, active) {
+      return '<div class="seg" role="tablist" data-seg="' + kind + '">' + items.map(function (it) {
+        var on = it.k === active;
+        return '<button type="button" role="tab" data-k="' + it.k + '" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '">' +
+          (it.n ? '<span class="mono">' + it.n + '</span>' : '') + esc(it.label) + '</button>';
+      }).join('') + '</div>';
+    }
+
+    function render(i) {
+      var c = cases[i];
+      var step = 0;
+      function s() { return ' style="--i:' + (step++) + '"'; }
+      var bps = c.blueprints || [];
+      var views = [{ k: 'live', label: 'Live diagram' }].concat(bps.map(function (b, k) {
+        return { k: 'bp' + k, label: bps.length > 1 ? 'Blueprint ' + (k + 1) : 'Blueprint' };
+      }));
+      var view = views.some(function (v) { return v.k === viewTab; }) ? viewTab : (bps.length && viewTab !== 'live' ? 'bp0' : 'live');
+
+      panel.innerHTML =
+        '<header class="case-head">' +
+          '<div class="ch-main anim"' + s() + '>' +
+            '<h3>' + (c.status ? '<span class="status status-' + esc(c.status) + '">' + esc(STATUS[c.status] || c.status) + '</span>' : '') + esc(c.title) + '</h3>' +
+            '<p class="mono case-meta" title="' + esc(c.tagline) + '">' + esc(c.meta) + '</p>' +
+          '</div>' +
+          '<div class="t-tags anim"' + s() + '>' + c.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '</header>' +
+        '<div class="case-body' + (wide ? ' wide' : '') + '">' +
+          '<div class="case-detail anim"' + s() + '>' + detailHtml(detailSets(c).merged) + '</div>' +
+          '<figure class="case-visual anim' + (view === 'live' ? '' : ' is-bp') + '"' + s() + '>' +
+            '<div class="v-bar">' + segHtml('view', views, view) +
+              '<span class="v-hint mono h-live"><span class="live-dot"></span>hover a node to trace its links</span>' +
+              '<span class="v-hint mono h-bp">drawn in draw.io · click to zoom</span>' +
+              '<button type="button" class="v-expand" aria-pressed="' + wide + '" title="' + (wide ? 'Show details' : 'Expand diagram') + '">' +
+                '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="' + (wide ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5') + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                '<span>' + (wide ? 'Details' : 'Expand') + '</span></button></div>' +
+            '<div class="v-stage">' +
+              '<div class="v-pane v-live' + (view === 'live' ? ' on' : '') + '" data-k="live">' +
+                '<div class="diagram-scroll">' + diagramSvg(c.diagram) + '</div>' +
+                '<ul class="legend mono">' +
+                  '<li class="l-client">client</li><li class="l-gateway">gateway / infra</li><li class="l-service">service</li><li class="l-data">data</li><li class="l-external">external / legacy</li>' +
+                '</ul>' +
+              '</div>' +
+              bps.map(function (x, k) {
+                return '<div class="v-pane' + (view === 'bp' + k ? ' on' : '') + '" data-k="bp' + k + '">' +
+                  '<button type="button" class="bp" data-k="' + k + '">' +
+                    '<img src="' + esc(x.src) + '" alt="' + esc(c.title + ': ' + x.caption) + '" loading="lazy" decoding="async">' +
+                    '<span class="bp-zoom mono" aria-hidden="true">⤢ zoom</span>' +
+                  '</button>' +
+                  '<p class="bp-cap">' + esc(x.caption) + '</p>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</figure>' +
+        '</div>';
+
+      panel.classList.remove('enter'); void panel.offsetWidth; panel.classList.add('enter');
+      fitDetails();
+      wireDiagram();
+    }
+
+    // Text tabs: two merged tabs when they fit, four smaller ones when they don't.
+    function detailSets(c) {
+      var P = '<p class="d-lead">' + esc(c.problem) + '</p>';
+      var C = '<ul class="constraints">' + c.constraints.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      var S = '<p class="d-lead">' + esc(c.solution) + '</p>';
+      var D = '<ul class="decisions">' + c.decisions.map(function (d) { return '<li><b>' + esc(d[0]) + '</b><span>' + esc(d[1]) + '</span></li>'; }).join('') + '</ul>';
+      var T = c.tradeoff ? '<p class="tradeoff"><span class="mono">trade-off</span>' + esc(c.tradeoff) + '</p>' : '';
+      return {
+        merged: [
+          { k: 'problem', n: '01', label: 'Problem & constraints', html: P + '<p class="d-label mono">constraints</p>' + C },
+          { k: 'solution', n: '02', label: 'Solution & decisions', html: S + '<p class="d-label mono">key decisions</p>' + D + T }
+        ],
+        split: [
+          { k: 'problem', n: '01', label: 'Problem', html: P },
+          { k: 'constraints', n: '02', label: 'Constraints', html: C },
+          { k: 'solution', n: '03', label: 'Solution', html: S + T },
+          { k: 'decisions', n: '04', label: 'Decisions', html: D }
+        ]
+      };
+    }
+
+    function detailHtml(items) {
+      var has = function (k) { return items.some(function (it) { return it.k === k; }); };
+      var active = has(detailTab) ? detailTab :
+        detailTab === 'constraints' ? 'problem' : detailTab === 'decisions' ? 'solution' : items[0].k;
+      return segHtml('detail', items, active) +
+        '<div class="d-panes">' + items.map(function (d) {
+          return '<div class="d-pane' + (d.k === active ? ' on' : '') + '" role="tabpanel" data-k="' + d.k + '">' + d.html + '</div>';
+        }).join('') + '</div>';
+    }
+
+    function detailsOverflow() {
+      var bad = false;
+      panel.querySelectorAll('.d-pane').forEach(function (p) {
+        p.style.display = 'block';
+        if (p.scrollHeight > p.clientHeight + 2) bad = true;
+        p.style.display = '';
+      });
+      return bad;
+    }
+
+    function fitDetails() {
+      var c = cases[current];
+      var box = panel.querySelector('.case-detail');
+      var body = panel.querySelector('.case-body');
+      if (!c || !box) return;
+      var sets = detailSets(c);
+      body.classList.remove('roomy');
+      box.innerHTML = detailHtml(sets.merged);
+      // Stacked (mobile) layout grows to fit, and a hidden column cannot be measured.
+      if (window.innerWidth <= 860 || body.classList.contains('wide') || !detailsOverflow()) return;
+      box.innerHTML = detailHtml(sets.split);
+      if (!detailsOverflow()) return;
+      body.classList.add('roomy');
+      if (detailsOverflow()) box.innerHTML = detailHtml(sets.merged);   // still tight: keep the simpler tabs
+    }
+
+    var fitTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitDetails, 200);
+    });
+
+    // Switching the inner detail and view tabs, and expanding the diagram.
+    panel.addEventListener('click', function (e) {
+      var ex = e.target.closest('.v-expand');
+      if (ex) {
+        wide = !wide;
+        panel.querySelector('.case-body').classList.toggle('wide', wide);
+        ex.setAttribute('aria-pressed', String(wide));
+        ex.title = wide ? 'Show details' : 'Expand diagram';
+        ex.querySelector('span').textContent = wide ? 'Details' : 'Expand';
+        ex.querySelector('path').setAttribute('d', wide ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+        if (!wide) fitDetails();
+        return;
+      }
+      var btn = e.target.closest('.seg button');
+      if (!btn) return;
+      var seg = btn.parentNode;
+      var k = btn.dataset.k;
+      if (seg.dataset.seg === 'detail') detailTab = k;
+      else { viewTab = k; seg.closest('.case-visual').classList.toggle('is-bp', k !== 'live'); }
+      seg.querySelectorAll('button').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      var panes = panel.querySelectorAll(seg.dataset.seg === 'detail' ? '.d-pane' : '.v-pane');
+      panes.forEach(function (p) { p.classList.toggle('on', p.dataset.k === k); });
+    });
+
+    var lightbox = document.getElementById('bpLightbox');
+    var lbImg = lightbox && lightbox.querySelector('img');
+    var lbCap = lightbox && lightbox.querySelector('.lb-cap');
+    var lbStage = lightbox && lightbox.querySelector('.lb-stage');
+    var lbFit = lightbox && lightbox.querySelector('[data-lb="fit"]');
+    function setFit(fit) {
+      lightbox.classList.toggle('actual', !fit);
+      lbFit.textContent = fit ? 'Actual size' : 'Fit to screen';
+    }
+    if (lightbox) {
+      panel.addEventListener('click', function (e) {
+        var btn = e.target.closest('.bp');
+        if (!btn) return;
+        var x = cases[current].blueprints[+btn.dataset.k];
+        lbImg.src = x.src;
+        lbImg.alt = btn.querySelector('img').alt;
+        lbCap.textContent = cases[current].title + ' · ' + x.caption;
+        lightbox.querySelector('[data-lb="open"]').href = x.src;
+        setFit(true);
+        lightbox.showModal();
+      });
+      lbFit.addEventListener('click', function () { setFit(lightbox.classList.contains('actual')); });
+      // Clicking the image toggles zoom at the clicked point.
+      lbImg.addEventListener('click', function (e) {
+        var fit = !lightbox.classList.contains('actual');
+        var rx = e.offsetX / lbImg.clientWidth, ry = e.offsetY / lbImg.clientHeight;
+        setFit(!fit);
+        if (fit) {
+          lbStage.scrollLeft = rx * lbImg.clientWidth - lbStage.clientWidth / 2;
+          lbStage.scrollTop = ry * lbImg.clientHeight - lbStage.clientHeight / 2;
+        }
+      });
+      lightbox.querySelector('[data-lb="close"]').addEventListener('click', function () { lightbox.close(); });
+      lightbox.addEventListener('click', function (e) { if (e.target === lightbox) lightbox.close(); });
+    }
+
+    // Hovering a node highlights the components it talks to.
+    function wireDiagram() {
+      var svg = panel.querySelector('.arch-svg');
+      var lines = svg.querySelectorAll('.edge, .flow');
+      var groups = svg.querySelectorAll('.node');
+      function focusNode(id) {
+        var linked = {};
+        linked[id] = true;
+        lines.forEach(function (l) {
+          var on = l.dataset.a === id || l.dataset.b === id;
+          l.classList.toggle('hl', on);
+          if (on) { linked[l.dataset.a] = true; linked[l.dataset.b] = true; }
+        });
+        groups.forEach(function (g) { g.classList.toggle('hl', !!linked[g.dataset.id]); });
+        svg.classList.add('focusing');
+      }
+      function clear() {
+        svg.classList.remove('focusing');
+        svg.querySelectorAll('.hl').forEach(function (el) { el.classList.remove('hl'); });
+      }
+      groups.forEach(function (g) {
+        g.addEventListener('mouseenter', function () { focusNode(g.dataset.id); });
+        g.addEventListener('focus', function () { focusNode(g.dataset.id); });
+        g.addEventListener('mouseleave', clear);
+        g.addEventListener('blur', clear);
+      });
+    }
+
+    var pickBtn = document.getElementById('casePickerBtn');
+    var AREA = { ai: 'AI & GenAI', modernisation: 'Modernisation', integration: 'Integration & data', platforms: 'Platforms & apps' };
+
+    function select(i) {
+      i = (i + cases.length) % cases.length;
+      if (i === current) return;
+      current = i;
+      tabsEl.querySelectorAll('.cp-item').forEach(function (t) {
+        var on = +t.dataset.i === i;
+        t.classList.toggle('active', on);
+        if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
+      countEl.textContent = pad(i + 1) + ' / ' + pad(cases.length);
+      render(i);
+    }
+
+    // The case picker: a popover of every case in the current filter, grouped by area.
+    function buildTabs() {
+      var groups = {};
+      var order = [];
+      cases.forEach(function (c, i) {
+        if (!groups[c.category]) { groups[c.category] = []; order.push(c.category); }
+        groups[c.category].push('<button type="button" role="menuitem" class="cp-item" data-i="' + i + '">' +
+          '<span class="cp-n mono">' + pad(i + 1) + '</span>' +
+          '<span class="cp-t">' + esc(c.title) + '</span>' +
+          '<span class="cp-s cp-' + esc(c.status) + '" title="' + esc(STATUS[c.status] || c.status) + '"></span>' +
+          (c.blueprints && c.blueprints.length ? '<span class="cp-bp mono" title="Has a draw.io blueprint">bp</span>' : '') +
+        '</button>');
+      });
+      tabsEl.innerHTML = order.map(function (g) {
+        return '<div class="cp-group"><p class="cp-h mono">' + esc(AREA[g] || g) + ' <span>' + groups[g].length + '</span></p>' + groups[g].join('') + '</div>';
+      }).join('');
+      current = -1;
+      select(0);
+    }
+
+    function openPicker(open) {
+      tabsEl.hidden = !open;
+      pickBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        var a = tabsEl.querySelector('.cp-item.active') || tabsEl.querySelector('.cp-item');
+        if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); }
+      }
+    }
+    pickBtn.addEventListener('click', function () { openPicker(tabsEl.hidden); });
+    tabsEl.addEventListener('click', function (e) {
+      var it = e.target.closest('.cp-item');
+      if (!it) return;
+      select(+it.dataset.i);
+      openPicker(false);
+      pickBtn.focus({ preventScroll: true });
+    });
+    tabsEl.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(tabsEl.querySelectorAll('.cp-item'));
+      var k = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { openPicker(false); pickBtn.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!tabsEl.hidden && !e.target.closest('.case-picker')) openPicker(false);
+    });
+
+    // Filter by area; each chip shows how many cases it holds.
+    if (filterEl) {
+      filterEl.querySelectorAll('button').forEach(function (b) {
+        var f = b.dataset.category;
+        b.querySelector('span').textContent = f === 'all' ? all.length : all.filter(function (c) { return c.category === f; }).length;
+      });
+      filterEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn || btn.classList.contains('active')) return;
+        filterEl.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        var f = btn.dataset.category;
+        cases = f === 'all' ? all : all.filter(function (c) { return c.category === f; });
+        buildTabs();
+      });
+    }
+    document.getElementById('casePrev').addEventListener('click', function () { select(current - 1); });
+    document.getElementById('caseNext').addEventListener('click', function () { select(current + 1); });
+
+    buildTabs();
+  })();
+
   // ---------- Copy email ----------
   var toast = document.getElementById('toast');
   function showToast(msg) {

@@ -41,6 +41,7 @@
       <a href="#stack">Stack</a>
       <a href="#journey">Journey</a>
       <a href="#work">Work</a>
+      <a href="#architecture">Architecture</a>
       <a href="#writing">Writing</a>
       <a href="#contact" class="nav-cta">Let's talk</a>
     </nav>
@@ -202,7 +203,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="kicker mono">03 / journey</p>
-          <h2>Twelve years, <span class="gradient-text">six commits to main.</span></h2>
+          <h2>Thirteen years, <span class="gradient-text">six commits to main.</span></h2>
         </div>
 
         <ol class="timeline" id="timeline">
@@ -352,11 +353,60 @@
       </div>
     </section>
 
-    <!-- SERVICES -->
-    <section class="section" id="services">
+    <!-- ARCHITECTURE CASE STUDIES (content lives in assets/architect/case-studies.js) -->
+    <section class="section" id="architecture">
       <div class="container">
         <div class="section-head reveal">
-          <p class="kicker mono">05 / how I help</p>
+          <p class="kicker mono">05 / architecture</p>
+          <h2>Problem. Constraints. <span class="gradient-text">Blueprint.</span></h2>
+          <p class="section-sub">Solutions I have designed and proposed across industries: what needed solving, what boxed us in, and the architecture that came out of it. Client names are withheld.</p>
+        </div>
+
+        <div class="cases reveal">
+          <div class="case-toolbar">
+            <div class="case-filter" id="caseFilter" role="group" aria-label="Filter case studies by area">
+              <button class="active" data-category="all" aria-pressed="true">All <span></span></button>
+              <button data-category="ai" aria-pressed="false">AI <span></span></button>
+              <button data-category="modernisation" aria-pressed="false">Modernisation <span></span></button>
+              <button data-category="integration" aria-pressed="false">Integration <span></span></button>
+              <button data-category="platforms" aria-pressed="false">Platforms <span></span></button>
+            </div>
+            <div class="case-pager">
+              <button class="icon-btn" id="casePrev" aria-label="Previous case study">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="case-picker">
+                <button class="cp-btn" id="casePickerBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="caseTabs" aria-label="Choose a case study">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                  <span class="mono case-count" id="caseCount">01 / 30</span>
+                  <svg class="cp-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="cp-pop" id="caseTabs" role="menu" aria-label="Architecture case studies" hidden></div>
+              </div>
+              <button class="icon-btn" id="caseNext" aria-label="Next case study">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <article class="case-panel" id="casePanel" role="tabpanel" aria-live="polite"></article>
+        </div>
+      </div>
+      <dialog class="lightbox" id="bpLightbox" aria-label="Architecture blueprint">
+        <div class="lb-bar">
+          <p class="lb-cap mono"></p>
+          <button type="button" class="lb-btn mono" data-lb="fit">Actual size</button>
+          <a class="lb-btn mono" data-lb="open" target="_blank" rel="noopener">Open image</a>
+          <button type="button" class="lb-btn lb-close" data-lb="close" aria-label="Close">✕</button>
+        </div>
+        <div class="lb-stage"><img alt=""></div>
+      </dialog>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section section-alt" id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker mono">06 / how I help</p>
           <h2>From whiteboard <span class="gradient-text">to production.</span></h2>
         </div>
         <div class="services">
@@ -371,10 +421,10 @@
     </section>
 
     <!-- WRITING -->
-    <section class="section section-alt" id="writing">
+    <section class="section" id="writing">
       <div class="container">
         <div class="section-head reveal">
-          <p class="kicker mono">06 / writing</p>
+          <p class="kicker mono">07 / writing</p>
           <h2>Technology <span class="gradient-text">Leadership Series.</span></h2>
           <p class="section-sub">Notes on growing from engineer to architect, shared on LinkedIn.</p>
         </div>
@@ -393,9 +443,9 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact" id="contact">
+    <section class="section section-alt contact" id="contact">
       <div class="container">
-        <p class="kicker mono reveal">07 / contact</p>
+        <p class="kicker mono reveal">08 / contact</p>
         <h2 class="contact-title reveal">Have a system<br>that needs <span class="gradient-text">a blueprint?</span></h2>
         <div class="contact-row reveal">
           <a class="btn btn-primary btn-lg magnetic" href="mailto:ashishpshende@gmail.com"><span>ashishpshende@gmail.com</span></a>
@@ -420,6 +470,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="assets/architect/case-studies.js"></script>
   <script src="assets/architect/main.js"></script>
 </body>
 </html>
